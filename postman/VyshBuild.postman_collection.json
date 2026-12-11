@@ -1,0 +1,501 @@
+{
+  "info": {
+    "_postman_id": "631ced97-28be-4169-b813-23aec5e35f86",
+    "name": "ВышBuild API",
+    "description": "Запускайте запросы сверху вниз. Укажите рабочую папку Postman на корень проекта или выберите файлы вручную. Все запросы идут через Gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignmentId",
+      "value": "HW-3"
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "failedId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Успешная сдача (ZIP)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Postman Student",
+              "type": "text"
+            },
+            {
+              "key": "assignmentId",
+              "value": "{{assignmentId}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/project.zip"
+            }
+          ]
+        },
+        "description": "Выберите examples/project.zip, если Postman не нашёл файл."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test(\"Success\", () => pm.expect(data.report.success).to.eql(true));",
+              "pm.collectionVariables.set(\"submissionId\", data.submission.id);",
+              "pm.test(\"Matching IDs\", () => pm.expect(data.report.submissionId).to.eql(data.submission.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Неуспешная сдача (README)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Postman Student",
+              "type": "text"
+            },
+            {
+              "key": "assignmentId",
+              "value": "{{assignmentId}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/readme-only.zip"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test(\"Failed build\", () => pm.expect(data.report.success).to.eql(false));",
+              "pm.collectionVariables.set(\"failedId\", data.submission.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Пустой исходник",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Postman Student",
+              "type": "text"
+            },
+            {
+              "key": "assignmentId",
+              "value": "{{assignmentId}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/empty.cs"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Empty file rejected by analyzer\", () => pm.expect(pm.response.json().report.success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Метаданные сдачи",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{submissionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{submissionId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Correct submission\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"submissionId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Скачать артефакт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{submissionId}}/artifact",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{submissionId}}",
+            "artifact"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Attachment\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Отчёт успешной сдачи",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{submissionId}}/report",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{submissionId}}",
+            "report"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Success\", () => pm.expect(pm.response.json().success).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Отчёт неуспешной сдачи",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{failedId}}/report",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{failedId}}",
+            "report"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Failed build\", () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Повторить анализ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{submissionId}}/analyze",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{submissionId}}",
+            "analyze"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Same submission\", () => pm.expect(pm.response.json().submissionId).to.eql(pm.collectionVariables.get(\"submissionId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Сводка по заданию",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assignments/{{assignmentId}}/reports",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assignments",
+            "{{assignmentId}}",
+            "reports"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Summary counts\", () => pm.expect(data.total).to.eql(data.succeeded + data.failed + data.notAnalyzed));",
+              "pm.test(\"Submission included\", () => pm.expect(data.submissions.some(i => i.submission.id === pm.collectionVariables.get(\"submissionId\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Неверные метаданные",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "assignmentId",
+              "value": "{{assignmentId}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "examples/project.zip"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Неизвестный отчёт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/00000000-0000-0000-0000-000000000000/report",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "00000000-0000-0000-0000-000000000000",
+            "report"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Веб-интерфейс",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"HTML UI\", () => pm.expect(pm.response.text()).to.include(\"upload-form\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВышBuild</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><span class="brand">ВышBuild</span><span class="subtitle">Проверка домашних работ на сборку</span></div></header>
+  <main class="wrap">
+    <h1>Проверка сдач</h1>
+    <p class="muted">Загрузите исходники и получите результат эвристической проверки. Код не исполняется.</p>
+    <div class="columns">
+      <section class="panel">
+        <h2>Новая сдача</h2>
+        <form id="upload-form">
+          <label for="student">Студент</label><input id="student" name="student" maxlength="100" placeholder="Имя или логин" required>
+          <label for="assignment">Задание</label><input id="assignment" name="assignmentId" maxlength="100" value="HW-3" required>
+          <label for="file">Исходники</label><input id="file" name="file" type="file" required>
+          <small>ZIP с C#-проектом или отдельный .cs, .py, .js. До 10 МиБ.</small>
+          <button type="submit">Отправить на проверку</button>
+        </form>
+        <div id="upload-result" aria-live="polite"></div>
+      </section>
+      <section class="panel">
+        <h2>Отчёт по ID</h2>
+        <form id="report-form">
+          <label for="submission-id">Идентификатор сдачи</label><input id="submission-id" placeholder="UUID" required>
+          <div class="actions"><button type="submit">Открыть отчёт</button><button type="button" class="secondary" id="retry">Повторить анализ</button></div>
+        </form>
+        <div id="report-result" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="panel summary">
+      <h2>Сводка преподавателя</h2>
+      <form id="summary-form" class="inline">
+        <label for="summary-assignment">Задание</label><input id="summary-assignment" value="HW-3" maxlength="100" required>
+        <button type="submit">Обновить</button>
+      </form>
+      <div id="summary-result" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>
